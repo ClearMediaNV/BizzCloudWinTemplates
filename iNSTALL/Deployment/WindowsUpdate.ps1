@@ -5,25 +5,32 @@
 # EnableStart WindowsUpdateService
 Set-Service -Name 'wuauserv' -StartupType 'Manual' ; Start-Service -Name 'wuauserv'
 # Create Objects Microsoft.Update.* to Search-Download-Install Windows Updates
-# $WindowsUpdateServiceManager = New-Object -ComObject 'Microsoft.Update.ServiceManager'
 # Default Service = 'Windows Server Update Service' - Cfr Local GPO
+$WindowsUpdateServiceManager = New-Object -ComObject 'Microsoft.Update.ServiceManager'
 $WindowsUpdateSearch = New-Object -ComObject 'Microsoft.Update.Searcher'
 $WindowsUpdateDownload = New-Object -ComObject 'Microsoft.Update.Downloader'
 $WindowsUpdateInstall = New-Object -ComObject 'Microsoft.Update.Installer'
 # Search-Download-Install Windows Updates
-Try	{ $WindowsUpdateList = $WindowsUpdateSearch.Search($Null).Updates }
-	Catch 
-		{
-        Write-Output 'WSUS not Reachable. No Internet Connection. Please Check DNS & Gateway Config.'
-		Stop-Service -Name 'wuauserv' ; Set-Service -Name 'wuauserv' -StartupType 'Disabled'
-		Return
-		}
+$J = 0
+Do	{
+    $J++
+    $Error.Clear()
+	$WindowsUpdateList = $WindowsUpdateSearch.Search( "( IsInstalled = 0 ) and ( IsHidden = 0 ) and ( Type != 'Driver' )" ).Updates
+    $Error[0].Exception.HResult | ForEach-object { [Convert]::ToString( $Psitem , 16 ) }
+	}
+    While ( $Error -and ( $J -le 10 ) )
+If	( $Error ) {
+    $WindowsUpdateServiceName = ( $WindowsUpdateServiceManager.Services | Where-Object -FilterScript { $PSItem.IsDefaultAUService -eq $true } ).Name
+    Write-Output " $WindowsUpdateServiceName not Reachable"
+    Stop-Service -Name 'wuauserv' ; Set-Service -Name 'wuauserv' -StartupType 'Disabled'
+	Return
+	}
 If	( $WindowsUpdateList.Count -eq 0 )
-		{
-		Write-Output 'No Updates Available.'
-		Stop-Service -Name 'wuauserv' ; Set-Service -Name 'wuauserv' -StartupType 'Disabled'
-    	Return
-		}
+	{
+	Write-Output ' No Updates Available'
+	Stop-Service -Name 'wuauserv' ; Set-Service -Name 'wuauserv' -StartupType 'Disabled'
+    Return
+	}
 	Else
 		{
 		$WindowsUpdateDownload.Updates = $WindowsUpdateList
