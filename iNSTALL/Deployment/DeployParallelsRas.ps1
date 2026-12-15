@@ -7,7 +7,7 @@
 # Disable RAS Optimization
 
 # Deploy Parallels RAS v21
-$RasCoreVersion = '22.0-28160'
+$RasCoreVersion = '22.0.0.3-28167'
 $Version = $RasCoreVersion.Split( '-' )[0].Split( '.' )[0]
 $VersionMajor = If ( $RasCoreVersion.Split( '-' )[0].Split( '.' )[1] ) { $RasCoreVersion.Split( '-' )[0].Split( '.' )[1] } Else { '0'}
 $VersionMinor = If ( $RasCoreVersion.Split( '-' )[0].Split( '.' )[2] ) { $RasCoreVersion.Split( '-' )[0].Split( '.' )[2] } Else { '0'}
