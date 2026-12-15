@@ -3,6 +3,8 @@ Version 2.37
 Refactor Deployment - Update InstallVmWareTools.ps1 | Deploy VmWare-Tools Version 13.1.10.25901045
 Refactor Deployment - Update WindowsUpdate.ps1 | Exclude Drivers
 Refactor Deployment - Update PushTheButton.ps1 | Update DeployDcStart | Add SkyNet DNS Servers to DNS Forwarders
+Refactor Deployment - Update DeployParallelsRas.ps1 | Deploy Parallels RAS Version 22.0-28160
+Refactor Deployment - Update PushTheButton.ps1 | Update DeployRdsStart | Deploy Parallels RAS Core Version 22.0.0.3-28167
 
 Version 2.36
 -------------
