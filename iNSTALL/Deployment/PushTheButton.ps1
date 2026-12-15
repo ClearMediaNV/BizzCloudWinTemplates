@@ -21,7 +21,7 @@ Try { $DomainNetbiosName = Get-ItemPropertyValue -Path 'HKLM:\Software\ClearMedi
 Try { $DomainDNSName = Get-ItemPropertyValue -Path 'HKLM:\Software\ClearMedia\PushTheButton' -Name 'DomainDNSName' }
     Catch { $DomainDNSName = 'ClearMedia.cloud' }
 Try { $DnsServerForwarders = Get-ItemPropertyValue -Path 'HKLM:\Software\ClearMedia\PushTheButton' -Name 'DnsServerForwarders' }
-    Catch { $DnsServerForwarders = '1.1.1.1,1.0.0.1' }
+    Catch { $DnsServerForwarders = '195.238.2.21,195.238.2.22' }
 Try { $DeployOuStart = Get-ItemPropertyValue -Path 'HKLM:\Software\ClearMedia\PushTheButton' -Name 'DeployOuStart' }
     Catch { $DeployOuStart = 'Visible' }
 Try { $DeployStandardGpoStart = Get-ItemPropertyValue -Path 'HKLM:\Software\ClearMedia\PushTheButton' -Name 'DeployStandardGpoStart' }
@@ -1801,10 +1801,10 @@ Function DeployRdsStart {
             If ( $CheckBoxRas ) {
                 $SyncHash.Window.Dispatcher.invoke( [action]{ $SyncHash.TextBlockOutBoxRDS.AddText(" Downloading and Installing Parallels RAS Latest Version `n") } )
 				$Job = Invoke-Command -Session $PsSession -AsJob -JobName 'Download and Install Parallels RAS Latest Version' -ScriptBlock {
-					# Get latest Parallels RAS Version @ https://kb.parallels.com/en/131037 AKA v21
-					$RasCoreVersion = '21.2.1-27306'
+					# Get latest Parallels RAS Version @ https://kb.parallels.com/en/131219 AKA v22
+					$RasCoreVersion = '22.0.0.3-28167'
 					$Version = $RasCoreVersion.Split( '-' )[0].Split( '.' )[0]
-					$VersionMajor = $RasCoreVersion.Split( '-' )[0].Split( '.' )[1]
+					$VersionMajor = If ( $RasCoreVersion.Split( '-' )[0].Split( '.' )[1] ) { $RasCoreVersion.Split( '-' )[0].Split( '.' )[1] } Else { '0'}
 					$VersionMinor = If ( $RasCoreVersion.Split( '-' )[0].Split( '.' )[2] ) { $RasCoreVersion.Split( '-' )[0].Split( '.' )[2] } Else { '0'}
 					$VersionRevision = $RasCoreVersion.Split( '-' )[1].Substring( 0 , 5 )
 					$UrlDownLoad = "https://download.parallels.com/ras/v$Version/$Version.$VersionMajor.$VersionMinor.$VersionRevision/RASInstaller-$Version.$VersionMajor.$VersionRevision.msi"
@@ -1818,7 +1818,7 @@ Function DeployRdsStart {
                 $SyncHash.Window.Dispatcher.invoke( [action]{ $SyncHash.TextBlockOutBoxRDS.AddText(" Deploying Parallels RDS Farm `n") } )
 				$Job = Invoke-Command -Session $PsSession -AsJob -JobName "Deploy Parallels RAS Farm" -ScriptBlock {
 					Param( $LocalAdminUserName , $LocalAdminPassword , $RasLicenseEmail , $RasLicensePassword , $RasKey )
-					# Configure Parallels RAS v21
+					# Configure Parallels RAS
 					If (-Not (Test-Path -Path 'C:\Program Files (x86)\Parallels\ApplicationServer\Modules\RASAdmin\RASAdmin.psd1')) { Start-Sleep -Seconds 5 }
 					Push-Location -Path 'C:\Program Files (x86)\Parallels\ApplicationServer\Modules\RASAdmin'
 					Import-Module  -FullyQualifiedName '.\RASAdmin.psd1'
