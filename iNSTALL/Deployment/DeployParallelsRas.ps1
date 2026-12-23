@@ -6,7 +6,7 @@
 # Disable Application Layer Gateway service
 # Disable RAS Optimization
 
-# Deploy Parallels RAS v21
+# Deploy Parallels RAS
 $RasCoreVersion = '22.0.0.3-28167'
 $Version = $RasCoreVersion.Split( '-' )[0].Split( '.' )[0]
 $VersionMajor = If ( $RasCoreVersion.Split( '-' )[0].Split( '.' )[1] ) { $RasCoreVersion.Split( '-' )[0].Split( '.' )[1] } Else { '0'}
@@ -19,7 +19,7 @@ $Null = (New-Object System.Net.WebClient).DownloadFile( $UrlDownload , $FileDown
 # Install Parallels RAS
 Start-Process -FilePath 'msiexec.exe' -ArgumentList ( "-i $FileDownload /qn /norestart " ) -Wait
 
-# Configure Parallels RAS v21
+# Configure Parallels RAS
 $LocalAdminUserName = 'administrator'
 $LocalAdminPassword = ''
 $RasLicenseEmail = 'support@clearmedia.be'
@@ -29,10 +29,8 @@ If (-Not (Test-Path -Path 'C:\Program Files (x86)\Parallels\ApplicationServer\Mo
 Push-Location -Path 'C:\Program Files (x86)\Parallels\ApplicationServer\Modules\RASAdmin'
 Import-Module  -FullyQualifiedName '.\RASAdmin.psd1'
 Pop-Location
-# Set-ItemProperty -Path REGISTRY::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Parallels\Setup\ApplicationServer -Name ProductDir -Value "C:\Program Files (x86)\Parallels\ApplicationServer\"
 New-RASSession -Username $LocalAdminUserName -Password $(ConvertTo-SecureString $LocalAdminPassword -AsPlainText -Force) -Server 'localhost'
 Invoke-RASLicenseActivate -Email $RasLicenseEmail -Password $(ConvertTo-SecureString $RasLicensePassword -AsPlainText -Force) -Key $RasKey
-# New-RASGW -Server "$env:COMPUTERNAME"
 New-RASRDSHost -Server "$env:COMPUTERNAME" -NoRestart -NoTerminalServices 
 New-RASPubRDSDesktop -Name "Desktop"
 Invoke-RASApply
