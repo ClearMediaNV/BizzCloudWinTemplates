@@ -10,4 +10,5 @@ Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer
 Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'HideDrivesWithNoMedia' -Value 0
 Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'ShowSuperHidden' -Value 1
 Stop-Process -ProcessName explorer -Force
-Start-Process -FilePath "$env:windir\explorer.exe"
+Start-Process -FilePath 'C:\Windows\explorer.exe'
+#
